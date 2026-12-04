@@ -7,7 +7,7 @@
 // Patches P1, P2, P5 and P8 are adapted from Equicord's Declutter, P10-P14 from Equicord's
 // Questify, and P9 from Vencord's CharacterCounter. Those projects are GPL-3.0-or-later;
 // AGPL-3.0 section 13 permits the combination, and the adapted parts stay under the GPL.
-// Every patch was checked against Discord stable build 684718 (2026-12-03).
+// Every patch was checked against Discord stable build 685495 (2026-12-04).
 
 import { findGroupChildrenByChildId } from "@api/ContextMenu";
 import { definePluginSettings } from "@api/Settings";
@@ -322,7 +322,7 @@ export default definePlugin({
         },
         // P13: quest and Orb profile badges
         {
-            find: ".MODAL]:26",
+            find: ".VIDEO_TILE_BACKGROUND]:12",
             predicate: () => settings.store.questBadges,
             replacement: {
                 match: /(,\{badges:\i)(?=,overflowCount:\i,displayProfile:\i)/,
