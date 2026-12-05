@@ -152,7 +152,7 @@ button:has(> [class*="premiumSubscribeButton_"]) {
    text, the entrance-sound card and the Soundmoji Nitro strip */
 :is([class*="emojiSection_"], [class*="otherEmojisContainer_"]) [class*="ctaButton_"]:has(svg),
 [class*="burstReactionTooltipPrompt_"]:has([aria-label="super reaction tooltip upsell"]),
-[class*="upsellOuter_"],
+[class*="upsellBanner_"]:has(> [class*="upsellTitle_"]),
 [class*="infoNitroContainer_"] {
     display: none !important;
 }

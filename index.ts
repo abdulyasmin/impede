@@ -7,7 +7,7 @@
 // Patches P1, P2, P5 and P8 are adapted from Equicord's Declutter, P10-P14 from Equicord's
 // Questify, and P9 from Vencord's CharacterCounter. Those projects are GPL-3.0-or-later;
 // AGPL-3.0 section 13 permits the combination, and the adapted parts stay under the GPL.
-// Every patch was checked against Discord stable build 685495 (2026-12-04).
+// Every patch was checked against Discord stable build 686755 (2026-12-05).
 
 import { findGroupChildrenByChildId } from "@api/ContextMenu";
 import { definePluginSettings } from "@api/Settings";
@@ -94,7 +94,7 @@ const HIDE_SELECTORS: Partial<Record<SettingKey, string[]>> = {
         '[class*="upsellContainerInline_"]',
         ':is([class*="emojiSection_"], [class*="otherEmojisContainer_"]) [class*="ctaButton_"]:has(svg)',
         '[class*="burstReactionTooltipPrompt_"]:has([aria-label="super reaction tooltip upsell"])',
-        '[class*="upsellOuter_"]',
+        '[class*="upsellBanner_"]:has(> [class*="upsellTitle_"])',
         '[class*="infoNitroContainer_"]',
     ],
     profileUpsells: [
@@ -238,7 +238,7 @@ export default definePlugin({
         },
         // P3b: Quest bar root; covers QUEST, BOUNTY and NO_FILL creatives
         {
-            find: '"useNoFillAd")',
+            find: '{location:"quest bar rendered"}',
             predicate: () => settings.store.questBar,
             replacement: { match: /(?=switch\(\i\.type\)\{case \i\.\i\.QUEST:\{let\{quest:)/, replace: "return null;" },
         },
@@ -455,13 +455,9 @@ export default definePlugin({
             replacement: [
                 { match: /return null!=(\i)\?\[\1\]:\[\]/, replace: "return null==$1||$1.isNitroLocked?[]:[$1]", predicate: () => settings.store.lockedEmoji },
                 {
-                    match: /(?<=\i===\i\.\i\.SENDABLE\?\i\.push\(\i\):)\i===\i\.\i\.SENDABLE_WITH_PREMIUM&&/,
-                    replace: "!1&&",
-                    predicate: () => settings.store.lockedEmoji,
-                },
-                {
-                    match: /\i(?=&&\(0,\i\.jsx\)\(\i,\{onUpsellClicked:\i\}\))/,
-                    replace: "!1",
+                    // Both picker layouts render the footer; the second also checks a search state.
+                    match: /\i&&(!\i&&)?(?=\(0,\i\.jsx\)\(\i\.\i,\{onUpsellClicked:\i\}\))/g,
+                    replace: "!1&&$1",
                     predicate: () => settings.store.expressionUpsells,
                 },
                 {
@@ -470,6 +466,15 @@ export default definePlugin({
                     predicate: () => settings.store.expressionUpsells,
                 },
             ],
+        },
+        // P21 (search): sticker search results that need Nitro, now built in their own module
+        {
+            find: ".SENDABLE_WITH_PREMIUM&&",
+            predicate: () => settings.store.lockedEmoji,
+            replacement: {
+                match: /(?<=\i===\i\.\i\.SENDABLE\?\i\.push\(\i\):)\i===\i\.\i\.SENDABLE_WITH_PREMIUM&&/,
+                replace: "!1&&",
+            },
         },
         // P22: soundboard picker: sections of sounds you need Nitro to use
         {
@@ -512,7 +517,7 @@ export default definePlugin({
             find: "#{intl::CALL_SOUNDS_UPSELL_DESCRIPTION_NON_SUB}",
             predicate: () => settings.store.expressionUpsells,
             replacement: {
-                match: /(?<=,(\i)=\i\.\i\.canUseCustomCallSounds\(\i\);)(?=.{0,200}?return.{0,200}?\(0,\i\.jsxs\)\(\i\.A,\{isShown:!0)/,
+                match: /(?<=,(\i)=\i\.\i\.canUseCustomCallSounds\(\i\);)(?=.{0,200}?return\(0,\i\.jsxs\)\("div",.{0,400}?\.NitroWheelIcon,)/,
                 replace: "if(!$1)return null;",
             },
         },
