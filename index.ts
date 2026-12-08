@@ -7,7 +7,7 @@
 // Patches P1, P2, P5 and P8 are adapted from Equicord's Declutter, P10-P14 from Equicord's
 // Questify, and P9 from Vencord's CharacterCounter. Those projects are GPL-3.0-or-later;
 // AGPL-3.0 section 13 permits the combination, and the adapted parts stay under the GPL.
-// Every patch was checked against Discord stable build 686755 (2026-12-05).
+// Every patch was checked against Discord stable build 688956 (2026-12-08).
 
 import { findGroupChildrenByChildId } from "@api/ContextMenu";
 import { definePluginSettings } from "@api/Settings";
@@ -100,7 +100,6 @@ const HIDE_SELECTORS: Partial<Record<SettingKey, string[]>> = {
     profileUpsells: [
         'aside[class*="upsellContainer_"]',
         "#user-profile-overflow-menu-shop-this-look",
-        "#user-profile-overflow-menu-referral-profile-share-nitro",
         '[class*="contentWithUpsell_"] > [class*="nitro-pink_"]',
         '[class*="guildProfileUpsell_"]',
         '[class*="tryItOutSection_"]',
@@ -478,7 +477,7 @@ export default definePlugin({
         },
         // P22: soundboard picker: sections of sounds you need Nitro to use
         {
-            find: '"soundboard-picker-categories"',
+            find: ".isNitroLockedSectionVisible),",
             predicate: () => settings.store.lockedEmoji,
             replacement: {
                 match: /(\i)\.filter\((\i)=>\2\.items\.length>0\)(?=,\[\1\]\),\i=\i\.useMemo\(\(\)=>\i\.findLastIndex\()/,
@@ -546,17 +545,12 @@ export default definePlugin({
         {
             find: ".USER_PROFILE_PREMIUM_AND_SHOP_ENTRY_POINTS),",
             predicate: () => settings.store.profileUpsells,
-            replacement: { match: /(?<=,\i=)\(0,\i\.\i\)\(\i\.\i\.USER_PROFILE_PREMIUM_AND_SHOP_ENTRY_POINTS\)(?=,)/, replace: "!0" },
+            replacement: { match: /(?<=,\i=)\(0,\i\.\i\)\(\i\.\i\.USER_PROFILE_PREMIUM_AND_SHOP_ENTRY_POINTS\)(?=;return \i\?)/, replace: "!0" },
         },
         {
             find: 'id:"shop-this-look"',
             predicate: () => settings.store.profileUpsells,
             replacement: { match: /(?<=return )(?=\i\?\(0,\i\.jsx\)\(\i\.\i,\{id:"shop-this-look")/, replace: "!1&&" },
-        },
-        {
-            find: 'id:"referral-profile-share-nitro"',
-            predicate: () => settings.store.profileUpsells,
-            replacement: { match: /(?<=return )(?=(?:\i&&)*\i\?\(0,\i\.jsx\)\(\i\.\i,\{id:"referral-profile-share-nitro")/, replace: "!1&&" },
         },
         // P30: badges: "Reorder badges with Nitro", the Nitro tenure modal, and badge-directory CTAs
         {
@@ -766,7 +760,7 @@ export default definePlugin({
             ],
         },
         {
-            find: 'location:"ContextualReferralGDMMemberListEmbed"',
+            find: ".CONTEXTUAL_REFERRAL_GDM_MEMBER_LIST_EMBED:null,",
             predicate: () => settings.store.nitroPopups,
             replacement: { match: /(?<=contentType:)(?=\i\?\i\.\i\.CONTEXTUAL_REFERRAL_GDM_MEMBER_LIST_EMBED:null)/, replace: "!1&&" },
         },
@@ -882,7 +876,7 @@ export default definePlugin({
             find: '"shop_orbs":null:"nitro_upsell"',
             predicate: () => settings.store.nitroPopups,
             replacement: [
-                { match: /(?<=\?null!=\i&&\i>=1400\?"shop_orbs":null:)"nitro_upsell"/, replace: "null" },
+                { match: /(?<=\?null!=\i&&\i>=\d+\?"shop_orbs":null:)"nitro_upsell"/, replace: "null" },
                 { match: /(?<=onClickBadge:\i,badgeText:)(?=\i\.intl\.format\((\i)\?\i\.default#{intl::MULTIPLIER_BADGE_TEXT}:)/, replace: "!$1?null:" },
             ],
         },

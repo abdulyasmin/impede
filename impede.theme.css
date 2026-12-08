@@ -102,9 +102,8 @@ li:has(> div > a[href="/shop"]) {
     display: none !important;
 }
 
-/* Profile overflow menu: "Shop this look" and Nitro referral */
-#user-profile-overflow-menu-shop-this-look,
-#user-profile-overflow-menu-referral-profile-share-nitro {
+/* Profile overflow menu: "Shop this look" */
+#user-profile-overflow-menu-shop-this-look {
     display: none !important;
 }
 
