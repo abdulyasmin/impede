@@ -251,7 +251,7 @@ export default definePlugin({
         },
         // P5: chat-bar gift button
         {
-            find: '"sticker")',
+            find: '"gift")',
             predicate: () => settings.store.giftButton,
             replacement: { match: /&&\i\.push\(\([^&]*?,"gift"\)\)/, replace: "" },
         },
@@ -480,7 +480,7 @@ export default definePlugin({
             find: ".isNitroLockedSectionVisible),",
             predicate: () => settings.store.lockedEmoji,
             replacement: {
-                match: /(\i)\.filter\((\i)=>\2\.items\.length>0\)(?=,\[\1\]\),\i=\i\.useMemo\(\(\)=>\i\.findLastIndex\()/,
+                match: /(\i)\.filter\((\i)=>\2\.items\.length>0\)(?=,\[\1\]\),\i=\i\.findIndex\()/,
                 replace: "$1.filter($2=>$2.items.length>0&&!$2.categoryInfo.isNitroLocked)",
             },
         },
