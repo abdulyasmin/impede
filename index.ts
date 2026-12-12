@@ -377,7 +377,7 @@ export default definePlugin({
             find: '?"free_trial":',
             predicate: () => settings.store.subscribeButtons,
             replacement: {
-                match: /,(\{text:\i,variant:"expressive",size:"md",onClick:async \i=>\{(?:null==\i&&)?await \i\(\),\i\(\i\)\},icon:\i\.\i\})(?=\])/,
+                match: /,(\{text:(?:\i\?\i\.intl\.string\(\i\.t\.\i\):)?\i,variant:"expressive",size:"md",onClick:async \i=>\{(?:null==\i&&)?await \i\(\),\i\(\i\)\},icon:\i\.\i\})(?=\])/,
                 replace: ",...($self.hasSubscription()?[$1]:[])",
             },
         },
