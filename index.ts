@@ -278,7 +278,12 @@ export default definePlugin({
             find: "#{intl::EMOJI_PICKER_EXPAND_EMOJI_SECTION}),size:",
             predicate: () => settings.store.lockedEmoji,
             replacement: [
-                { match: /(\i)=\i\|\|!\i&&\i\.\i\.isEmojiCategoryNitroLocked\(\{[^}]*\}\);/, replace: "$&$1||" },
+                // The guild section's lock flag is either `a||!b&&locked(...)` or, since build 694462,
+                // `!a&&(c||!b&&locked(...))`.
+                {
+                    match: /(\i)=(?:\i\|\|!\i&&\i\.\i\.isEmojiCategoryNitroLocked\(\{[^}]*\}\)|!\i&&\(\i\|\|!\i&&\i\.\i\.isEmojiCategoryNitroLocked\(\{[^}]*\}\)\));/,
+                    replace: "$&$1||",
+                },
                 {
                     match: /(?<=0!==(\i)\.locked\.length&&)(?=\i\(\1\.locked,\{type:\i\.\i\.PREMIUM_UPSELL,categoryId:\i\.\i\.PREMIUM_UPSELL,sectionId:\i\.\i\.PREMIUM_UPSELL,count:\1\.locked\.length,isNitroLocked:!(\i)\}\))/,
                     replace: "$2&&",

@@ -310,3 +310,28 @@ test("subscribeButtons controls activation of all three patches", () => {
     for (const { patch, source } of fixtures)
         assert.equal(applyPatch(source, patch), source);
 });
+
+test("the locked emoji patch skips Nitro-locked guild sections in both builds' forms", () => {
+    const harness = loadPlugin();
+    const patch = harness.plugin.patches.find(patch => patch.find === "#{intl::EMOJI_PICKER_EXPAND_EMOJI_SECTION}),size:");
+    const replacement = patch.replacement[0];
+    const match = new RegExp(replacement.match.source.replaceAll("\\i", "[A-Za-z_$][\\w$]*"), replacement.match.flags);
+    const fixtures = [
+        "let l=p,d=s||!$&&T.Ay.isEmojiCategoryNitroLocked({categoryEmojis:a,channel:t,intention:r});m(a,{isNitroLocked:d});",
+        "let l=p,d=!s&&(X||!$&&T.Ay.isEmojiCategoryNitroLocked({categoryEmojis:a,channel:t,intention:r}));m(a,{isNitroLocked:d});",
+    ];
+    for (const fixture of fixtures) {
+        const patched = fixture.replace(match, replacement.replace);
+        assert.notEqual(patched, fixture);
+        assert.ok(patched.endsWith(";d||m(a,{isNitroLocked:d});"));
+        for (const locked of [true, false]) {
+            const added = [];
+            runInNewContext(patched, {
+                p: null, s: false, $: false, X: false, a: ["emoji"], t: null, r: 0,
+                T: { Ay: { isEmojiCategoryNitroLocked: () => locked } },
+                m: section => added.push(section),
+            });
+            assert.equal(added.length, locked ? 0 : 1);
+        }
+    }
+});
