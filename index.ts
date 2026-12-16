@@ -485,7 +485,8 @@ export default definePlugin({
             find: ".isNitroLockedSectionVisible),",
             predicate: () => settings.store.lockedEmoji,
             replacement: {
-                match: /(\i)\.filter\((\i)=>\2\.items\.length>0\)(?=,\[\1\]\),\i=\i\.findIndex\()/,
+                // The first non-empty section is found with `.findIndex(` or, since build 695694, a helper call.
+                match: /(\i)\.filter\((\i)=>\2\.items\.length>0\)(?=,\[\1\]\),\i=(?:\i\.findIndex\(|\(0,\i\.\i\)\(\i\)))/,
                 replace: "$1.filter($2=>$2.items.length>0&&!$2.categoryInfo.isNitroLocked)",
             },
         },
@@ -837,7 +838,9 @@ export default definePlugin({
             find: 'surface:"storefront_banner"',
             predicate: () => settings.store.nitroPopups,
             replacement: {
-                match: /,\(0,\i\.jsx\)\(\i\.\$,\{variant:"expressive",size:"sm",icon:\i\.\i,text:\i\.intl\.string\(\i\.t#{intl::PREMIUM_UPSELL_GET_NITRO}\),onClick:\i\}\)/,
+                // The "Get Nitro" button is inline or, since build 695694, a shared component that takes
+                // the offer's reward requirements.
+                match: /,\(0,\i\.jsx\)\((?:\i\.\$,\{variant:"expressive",size:"sm",icon:\i\.\i,text:\i\.intl\.string\(\i\.t#{intl::PREMIUM_UPSELL_GET_NITRO}\),onClick:\i\}|\i\.\i,\{applicationId:\i,analyticsLocations:\i,rewardRequirements:\i\.rewardRequirements\})\)/,
                 replace: "",
             },
         },
