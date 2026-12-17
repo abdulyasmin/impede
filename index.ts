@@ -249,9 +249,10 @@ export default definePlugin({
                 { match: /(?=\i\.push\(\i\.\i\.GUILD_BOOSTS\))/, replace: "false&&", predicate: () => settings.store.boostRow },
             ],
         },
-        // P5: chat-bar gift button
+        // P5: chat-bar gift button. The find is the button's React list key; since build 696846 a bare
+        // '"gift")' also hits the gift link handler (`FEATURE("gift"))`), which comes first.
         {
-            find: '"gift")',
+            find: '},"gift")',
             predicate: () => settings.store.giftButton,
             replacement: { match: /&&\i\.push\(\([^&]*?,"gift"\)\)/, replace: "" },
         },
