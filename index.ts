@@ -658,7 +658,9 @@ export default definePlugin({
         },
         // P36: wishlists in the profile popout and the full profile sidebar
         {
-            find: 'location:"UserProfilePopout"',
+            // Since build 697750 the popout's widget previews take the location as a default prop,
+            // `exposureLocation:x="UserProfilePopout"`, instead of passing `location:"UserProfilePopout"`.
+            find: '="UserProfilePopout"}=',
             predicate: () => settings.store.wishlists,
             replacement: { match: /(?<=\{)hasNewWishlistItems:(?=\i,newWishlistItemCount:)/, replace: "impedeHasNewWishlistItems:" },
         },
@@ -753,7 +755,8 @@ export default definePlugin({
         {
             find: 'id:"create-join-button"',
             predicate: () => settings.store.nitroPopups,
-            replacement: { match: /\(0,\i\.\i\)\(\)(?=\?\(0,\i\.\i\)\(\{analyticsSource:\{page:\i\.\i\.CREATE_JOIN_GUILD_MODAL\})/, replace: "!1" },
+            // The guild-cap check is a ternary or, since build 697750, an `if (...)` around the upsell call.
+            replacement: { match: /\(0,\i\.\i\)\(\)(?=[?)]\(0,\i\.\i\)\(\{analyticsSource:\{page:\i\.\i\.CREATE_JOIN_GUILD_MODAL\})/, replace: "!1" },
         },
         // P42: group DMs: the member-limit coachmark, banner and "group is full" upsell, and the
         // "Share Nitro Perks" card in the member list
