@@ -135,7 +135,6 @@ li:has(> div > a[href="/shop"]) {
 [class*="upsellOverlayContainer_"],
 [class*="premiumOfferUnackedBadge_"],
 [data-nav-anchor-key="appearance_custom_themes_upsell"],
-[class*="bannerUpsell_"],
 [class*="footerUpsellRow_"],
 aside[class*="upsellContainer_"] {
     display: none !important;

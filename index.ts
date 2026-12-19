@@ -131,7 +131,6 @@ const HIDE_SELECTORS: Partial<Record<SettingKey, string[]>> = {
         '[class*="upsellOverlayContainer_"]',
         '[class*="premiumOfferUnackedBadge_"]',
         '[data-nav-anchor-key="appearance_custom_themes_upsell"]',
-        '[class*="bannerUpsell_"]',
         '[class*="footerUpsellRow_"]',
     ],
     giftPromotions: ['[class*="promotionCard_"]', '[class*="promoHeaderContainer_"]', '[class*="friendAnniversaryRow_"]'],
@@ -803,9 +802,9 @@ export default definePlugin({
             find: '"--custom-in-app-icon-editor-content-width"',
             predicate: () => settings.store.nitroPopups,
             replacement: [
-                // Both start with a literal: a leading \i takes ~20 ms on this 1.3 MB module.
+                // The match starts with a literal: a leading \i takes ~20 ms on this 1.3 MB module.
                 { match: /children:\[\i&&(?=\(0,\i\.jsx\)\(\i,\{\}\),\(0,\i\.jsx\)\(\i\.\i,\{onClick:function\(\)\{\i\?\.\(\i\.\i\.DISMISS\))/, replace: "children:[!1&&" },
-                { match: /push\(\i\.\i\.CLIENT_THEMES_COACHMARK\)/, replace: "push()" },
+                // Build 698700 stopped showing the client themes coachmark, so it has no patch here.
             ],
         },
         {
