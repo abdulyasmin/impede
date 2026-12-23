@@ -24,7 +24,7 @@ jobs:
     runs-on: docker
     timeout-minutes: 30
     container:
-      image: forgejo.causticpotato.org/abdulyasmin/ci:latest
+      image: forgejo.agiadn.org/abdulyasmin/ci:latest
     steps:
       - name: Clone Vencord
         run: git clone --depth 1 https://github.com/Vendicated/Vencord Vencord

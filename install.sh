@@ -6,7 +6,7 @@
 
 set -eu
 
-REPO_URL="https://forgejo.causticpotato.org/abdulyasmin/impede.git"
+REPO_URL="https://forgejo.agiadn.org/abdulyasmin/impede.git"
 MIRROR_URL="https://github.com/abdulyasmin/impede.git"
 VENCORD_URL="https://github.com/Vendicated/Vencord.git"
 RAW_URL="https://raw.githubusercontent.com/abdulyasmin/impede/main"
