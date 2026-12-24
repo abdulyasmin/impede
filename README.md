@@ -12,7 +12,7 @@ In Vencord, Vesktop, Equicord or Equibop, open Settings → Themes → Online Th
 https://abdulyasmin.github.io/impede/impede.theme.css
 ```
 
-In BetterDiscord, open Settings → Themes, click **Open Themes Folder**, save [`impede.online.theme.css`](https://forgejo.agiadn.org/abdulyasmin/impede/raw/branch/main/impede.online.theme.css) into that folder, and switch impede on.
+In BetterDiscord, open Settings → Themes, click **Open Themes Folder**, save [`impede.online.theme.css`](https://forgejo.causticpotato.org/abdulyasmin/impede/raw/branch/main/impede.online.theme.css) into that folder, and switch impede on.
 
 Discord loads the theme from GitHub Pages each time it starts or reloads (Ctrl+R), so each release reaches you without a download. To install it from a terminal, or to keep a copy you can edit, see [Theme](#theme). The plugin hides more but needs Vencord built from source; see [Plugin or theme](#plugin-or-theme).
 
@@ -64,7 +64,7 @@ By hand, following Vencord's [install guide](https://docs.vencord.dev/installing
 git clone https://github.com/Vendicated/Vencord
 cd Vencord
 pnpm install --frozen-lockfile
-git clone https://forgejo.agiadn.org/abdulyasmin/impede.git src/userplugins/impede
+git clone https://forgejo.causticpotato.org/abdulyasmin/impede.git src/userplugins/impede
 pnpm build
 pnpm inject
 ```
@@ -124,9 +124,9 @@ On Windows, with `install.ps1` downloaded as above:
 powershell -ExecutionPolicy Bypass -File install.ps1 theme
 ```
 
-They save [`impede.online.theme.css`](https://forgejo.agiadn.org/abdulyasmin/impede/raw/branch/main/impede.online.theme.css) in each themes folder as `impede.theme.css`, replacing any older copy. That file holds the theme's header and an `@import` of the theme on GitHub Pages, so it updates the same way the Online Themes link does. Then switch impede on in Settings → Themes.
+They save [`impede.online.theme.css`](https://forgejo.causticpotato.org/abdulyasmin/impede/raw/branch/main/impede.online.theme.css) in each themes folder as `impede.theme.css`, replacing any older copy. That file holds the theme's header and an `@import` of the theme on GitHub Pages, so it updates the same way the Online Themes link does. Then switch impede on in Settings → Themes.
 
-With `--copy` (`-Copy`), the scripts copy the whole [`impede.theme.css`](https://forgejo.agiadn.org/abdulyasmin/impede/raw/branch/main/impede.theme.css) instead. Each rule in it has a comment saying what it hides; delete a rule to keep that element. The copy works without GitHub Pages but does not update. To update it, download the file again, or run a freshly downloaded script with `--copy` again; without `--copy`, the script replaces your copy with the online file. To copy it by hand, open the themes folder (in Vencord, Vesktop or Equicord, Settings → Themes → Local Themes → **Open Themes Folder**; in BetterDiscord, Settings → Themes → **Open Themes Folder**), move the file into it, and switch the theme on. Pasting the file's contents into Vencord's QuickCSS also works.
+With `--copy` (`-Copy`), the scripts copy the whole [`impede.theme.css`](https://forgejo.causticpotato.org/abdulyasmin/impede/raw/branch/main/impede.theme.css) instead. Each rule in it has a comment saying what it hides; delete a rule to keep that element. The copy works without GitHub Pages but does not update. To update it, download the file again, or run a freshly downloaded script with `--copy` again; without `--copy`, the script replaces your copy with the online file. To copy it by hand, open the themes folder (in Vencord, Vesktop or Equicord, Settings → Themes → Local Themes → **Open Themes Folder**; in BetterDiscord, Settings → Themes → **Open Themes Folder**), move the file into it, and switch the theme on. Pasting the file's contents into Vencord's QuickCSS also works.
 
 The themes folders are:
 

@@ -42,7 +42,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$RepoUrl = "https://forgejo.agiadn.org/abdulyasmin/impede.git"
+$RepoUrl = "https://forgejo.causticpotato.org/abdulyasmin/impede.git"
 $MirrorUrl = "https://github.com/abdulyasmin/impede.git"
 $VencordUrl = "https://github.com/Vendicated/Vencord.git"
 $RawUrl = "https://raw.githubusercontent.com/abdulyasmin/impede/main"
