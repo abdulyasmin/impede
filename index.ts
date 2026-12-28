@@ -149,7 +149,7 @@ const PROMO_NOTICES = new Set([
     "PREMIUM_PROMO", "PREMIUM_MARKETING_NAGBAR", "PREMIUM_TIER_0_TRIAL_ENDING", "PREMIUM_TIER_2_TRIAL_ENDING",
     "PREMIUM_TIER_2_DISCOUNT_ENDING", "PREMIUM_REACTIVATE", "LOCALIZED_PRICING", "GIFTING_PROMOTION_REMINDER",
     "COLLECTIBLES_SHOP_NAGBAR", "COD_3PP_NAGBAR", "YOUTUBE_3P_NAGBAR", "QUEST_APP_UPSELL", "OUTBOUND_PROMOTION",
-    "DETECTED_OFF_PLATFORM_PREMIUM_PERK_UPSELL", "CHECKOUT_RECOVERY_NAGBAR", "VOICE_DARE_OFFER",
+    "DETECTED_OFF_PLATFORM_PREMIUM_PERK_UPSELL", "CHECKOUT_RECOVERY_NAGBAR", "GIFT_NITRO_EXPIRATION_WINBACK",
 ]);
 
 // Dismissible-content units dropped by P15. Listed by name, because a pattern over the
@@ -161,14 +161,17 @@ const SUPPRESSED_DC_NAMES = [
     "PREMIUM_SUBSCRIPTION_UPSELL_EMOJI_PICKER_TOP_OF_LIST", "NITRO_FILE_UPLOAD_1GB_UPSELL",
     "MONTHLY_TO_YEARLY_UPSELL_STICKY_BAR", "REFERRAL_PROGRAM_POPOVER_V2", "NITRO_TAB_QUEST_ORB_MULTIPLIER_TOOLTIP",
     "COLLECTIBLES_SHOP_ENTRY_MARKETING", "USER_PROFILE_PREMIUM_AND_SHOP_ENTRY_POINTS", "GIFTING_INTENT_FRIENDS_TAB_BADGE",
-    "QUEST_HOME_ENTRYPOINT_HERO_BADGE", "QUEST_HOME_NEW_QUEST_BADGE", "PREMIUM_ORBS_UPSELL_POPOVER",
+    "QUEST_HOME_ENTRYPOINT_HERO_BADGE", "QUEST_HOME_NEW_QUEST_BADGE",
     "ORB_WALLET_NITRO_UPSELL_CTA_CARD", "BOOST_PROGRESS_BAR_MEMBER_COACHMARK", "BOOST_TO_UNLOCK_COACHMARK",
-    "FIRST_BOOSTER_UPSELL", "GUILD_BOOST_TAB_BANNER", "GUILD_BOOST_TAB_HIGHLIGHT",
+    "GUILD_BOOST_TAB_BANNER", "GUILD_BOOST_TAB_HIGHLIGHT",
     "PREMIUM_MARKETING_MOMENT_DESKTOP_ANNOUNCEMENT_MODAL", "ML_REVERSE_TRIAL_UPSELL_MODAL",
     "ML_REVERSE_TRIAL_FOLLOWUP_UPSELL_MODAL", "CLIENT_THEMES_COACHMARK", "CUSTOM_CALL_SOUNDS_PICKER_UPSELL",
     "NITRO_GDM_CAP_COACHMARK", "CONTEXTUAL_REFERRAL_GDM_MEMBER_LIST_EMBED", "TRIAL_NUX_STREAM_COACH_MARK",
     "BADGE_CUSTOMIZATION_WEB_COACHMARK", "USER_PROFILE_PERSONAL_WIDGET_COACHMARK", "GIFT_CARDS_MARKETING_COACHMARK",
     "PROFILE_FRAME_USER_PROFILE_NEW_BADGE", "DISPLAY_NAME_STYLES_FLYWHEEL_EDIT_PROFILE_NEW_BADGE",
+    "GIFTED_NITRO_EXPIRATION_WINBACK_NAGBAR", "ECLAIR_UPSELL", "NITRO_HIGH_INTENT_NUDGE_TAB_CUE", "VOICEMOD_3P_POPOVER",
+    "GIFT_CARDS_HOLIDAY_MARKETING_COACHMARK", "CUSTOM_TYPING_INDICATOR_DESKTOP_MARKETING_POPOVER",
+    "COLLECTIBLES_SHOP_ENTRY_MARKETING_COACHMARK",
 ];
 let suppressedDCs: Set<number> | undefined;
 
@@ -248,10 +251,10 @@ export default definePlugin({
                 { match: /(?=\i\.push\(\i\.\i\.GUILD_BOOSTS\))/, replace: "false&&", predicate: () => settings.store.boostRow },
             ],
         },
-        // P5: chat-bar gift button. The find is the button's React list key; since build 696846 a bare
-        // '"gift")' also hits the gift link handler (`FEATURE("gift"))`), which comes first.
+        // P5: chat-bar gift button. The button's React list key, `},"gift")`, also appears on the call
+        // tile's gift button in build 700817, so the find is the chat-bar type's gifts option.
         {
-            find: '},"gift")',
+            find: ".gifts?.button",
             predicate: () => settings.store.giftButton,
             replacement: { match: /&&\i\.push\(\([^&]*?,"gift"\)\)/, replace: "" },
         },
@@ -432,11 +435,14 @@ export default definePlugin({
             replacement: { match: /(?<=\{targetElementRef:\i,shouldShow:)(?=\i,onRequestClose:)/, replace: "!1&&" },
         },
         {
+            // Both emoji pickers have their own toggle. The newer picker, which the chat bar uses in
+            // build 700817, computes the title inline.
             find: "SUPER_REACTION_TOGGLE_EDUCATION_DESKTOP]",
+            all: true,
             predicate: () => settings.store.expressionUpsells,
             // After the hooks, so their order does not depend on the subscription.
             replacement: {
-                match: /return(?=\(0,\i\.jsx\)\(\i\.\i,\{position:"top",title:\i,body:\i,asset:\(0,\i\.jsx\)\(\i\.NitroWheelIcon,)/,
+                match: /return(?=\(0,\i\.jsx\)\(\i\.\i,\{position:"top",title:(?:\i|\i\?\i\.intl\.string\(\i\.t(?:\.\i|\["[^"]+"\])\):void 0),body:\i,asset:\(0,\i\.jsx\)\(\i\.NitroWheelIcon,)/,
                 replace: "return !$self.hasSubscription()?null:",
             },
         },
