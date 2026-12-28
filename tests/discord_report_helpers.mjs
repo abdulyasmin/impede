@@ -37,9 +37,12 @@ export function consumeReporterMessage(state, args, text, pluginName, findArgs) 
     let match;
     if (tag === "WebpackPatcher:" && (match = message.match(/^Patch by (.+?) (had no effect|errored|found no module) \(Module id is (.+?)\): (.+)/s)) && match[1] === pluginName)
         state.failures.patches.push(`${match[2]} (module ${match[3]}): ${match[4].split("\n")[0]}`);
-    else if (tag === "PluginManager:" && message.startsWith(`Failed to start ${pluginName}\n`))
-        state.failures.starts.push(message.trim());
-    else if (tag === "Reporter:" && message === "Webpack Find Fail:" && findArgs.some(arg => detail.includes(`"${arg}"`)))
+    else if (tag === "PluginManager:" && message.startsWith(`Failed to start ${pluginName}\n`)) {
+        // The error is a separate console argument; the message's text has its first line.
+        const from = text.indexOf(`Failed to start ${pluginName}`);
+        const lines = (from === -1 ? message : text.slice(from)).split("\n").map(line => line.trim()).filter(Boolean);
+        state.failures.starts.push(lines.slice(0, 2).join(": "));
+    } else if (tag === "Reporter:" && message === "Webpack Find Fail:" && findArgs.some(arg => detail.includes(`"${arg}"`)))
         state.failures.finds.push(detail);
     else if ((tag === "Reporter:" || tag === "LazyChunkLoader:") && message === "A fatal error occurred:")
         return { finished: true, error: `the reporter failed: ${text}` };
@@ -76,6 +79,14 @@ export function inspectCompatibility(pluginName, patches, modules, classNames, t
             index > 0 && quoted(parts.slice(0, index).join("-")) && quoted(parts.slice(index).join("-")));
     const missing = tokens.filter(([, token]) => !present(token)).map(([selector]) => selector);
     return { unmatched, missing };
+}
+
+// The check starts Impede itself (see discord_report.mjs). A start() that throws is logged as
+// "Failed to start", which consumeReporterMessage collects; this covers Vencord's startPlugin
+// failing without that message.
+export function recordStartResult(state, pluginName, started) {
+    if (!started && !state.failures.starts.length)
+        state.failures.starts.push(`Failed to start ${pluginName}: Vencord's startPlugin returned false; see the run log`);
 }
 
 export function classifyReport(failures, { incomplete = false } = {}) {

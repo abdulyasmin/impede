@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Checks impede against the Discord build discord.com serves today: the
-// plugin's patches and finds through Vencord's reporter, and the CSS selectors
-// of the theme and the plugin against the stylesheets and modules that build
-// loads.
+// plugin's patches and finds through Vencord's reporter, its start(), and the
+// CSS selectors of the theme and the plugin against the stylesheets and modules
+// that build loads.
 //
 // Run from a Vencord checkout with impede in src/userplugins/impede:
 //   pnpm buildReporter
@@ -20,6 +20,7 @@ import {
     extractFindArgs,
     extractSelectorTokens,
     inspectCompatibility,
+    recordStartResult,
 } from "./discord_report_helpers.mjs";
 
 const PLUGIN = "Impede";
@@ -90,6 +91,19 @@ try {
 
     const error = await finished;
     if (error) stop(error);
+
+    // Vencord starts a plugin that sets no startAt, like Impede, when the gateway
+    // sends CONNECTION_OPEN, which a logged-out page never receives, so start()
+    // runs here instead. A missing plugin is reported by the next step. Chrome
+    // sends the console messages logged during the call before its result, so
+    // `queue` already holds a "Failed to start" message.
+    const started = await page.evaluate(pluginName => {
+        const plugins = Vencord.Plugins?.plugins;
+        const plugin = plugins instanceof Map ? plugins.get(pluginName) : plugins?.[pluginName];
+        return plugin == null || plugin.started || Vencord.Plugins.startPlugin(plugin);
+    }, PLUGIN);
+    await queue;
+    recordStartResult(report, PLUGIN, started);
 
     // The reporter has loaded every lazy chunk, so the page holds all of
     // Discord's stylesheets and module factories.

@@ -205,7 +205,7 @@ A stylesheet covers the rest with routing and test attributes (`href`, `data-tes
 
 Discord updates can break patch regexes and CSS selectors. A replacement or selector that stops matching usually brings back its upsell, but partial matches or changed component behavior need review too.
 
-`tests/discord_report.mjs` loads logged-out discord.com in headless Chromium with Vencord's reporter build, which loads every lazy chunk. It reports Impede patches and finds that no longer match, including `all: true` patches whose find matches no module, patches whose find matches more than one module (Vencord applies those only to the first one loaded), and class names, ids and attribute values in the theme and the plugin's CSS fallbacks that no Discord stylesheet or module contains any more. From a Vencord checkout with impede in `src/userplugins/impede`:
+`tests/discord_report.mjs` loads logged-out discord.com in headless Chromium with Vencord's reporter build, which loads every lazy chunk. It reports Impede patches and finds that no longer match, including `all: true` patches whose find matches no module, patches whose find matches more than one module (Vencord applies those only to the first one loaded), and class names, ids and attribute values in the theme and the plugin's CSS fallbacks that no Discord stylesheet or module contains any more. Vencord starts the plugin only once the gateway connects, which a logged-out page never does, so the check starts it and reports a `start()` that fails. From a Vencord checkout with impede in `src/userplugins/impede`:
 
 ```sh
 pnpm buildReporter

@@ -14,6 +14,7 @@ import {
     extractFindArgs,
     extractSelectorTokens,
     inspectCompatibility,
+    recordStartResult,
 } from "./discord_report_helpers.mjs";
 
 test("reporter messages retain only Impede compatibility failures", () => {
@@ -31,8 +32,27 @@ test("reporter messages retain only Impede compatibility failures", () => {
 
     assert.equal(state.build, "build 123456");
     assert.deepEqual(state.failures.patches, ["had no effect (module 42): /missing/"]);
-    assert.deepEqual(state.failures.starts, ["Failed to start Impede\nstartup error"]);
+    assert.deepEqual(state.failures.starts, ["Failed to start Impede: startup error"]);
     assert.deepEqual(state.failures.finds, ['findByPropsLazy("KEEP_ME")']);
+});
+
+test("a start that failed without a logged error is still reported once", () => {
+    const quiet = createReporterState();
+    recordStartResult(quiet, "Impede", true);
+    assert.deepEqual(quiet.failures.starts, []);
+    recordStartResult(quiet, "Impede", false);
+    assert.deepEqual(quiet.failures.starts, ["Failed to start Impede: Vencord's startPlugin returned false; see the run log"]);
+
+    const logged = createReporterState();
+    consumeReporterMessage(
+        logged,
+        ["[Vencord]", "PluginManager:", "Failed to start Impede\n", {}],
+        "[Vencord] PluginManager: Failed to start Impede\n Error: start broke",
+        "Impede",
+        [],
+    );
+    recordStartResult(logged, "Impede", false);
+    assert.deepEqual(logged.failures.starts, ["Failed to start Impede: Error: start broke"]);
 });
 
 test("fatal and completion messages finish with distinct results", () => {
@@ -208,7 +228,7 @@ test("stylesheet read failures make the live reporter incomplete", t => {
                             ],
                         };
                         global.Vencord = {
-                            Plugins: { plugins: { Impede: {} } },
+                            Plugins: { plugins: { Impede: {} }, startPlugin: plugin => (plugin.started = true) },
                             Webpack: { wreq: { m: { one: function moduleFactory() {} } } },
                             WebpackPatcher: { patches: [] },
                         };
