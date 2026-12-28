@@ -128,7 +128,9 @@ try {
         }
         if (!classes.length || !modules.length)
             return { error: `the page had ${classes.length} classes and ${modules.length} modules` };
-        return globalThis.__impedeInspectCompatibility(pluginName, Vencord.WebpackPatcher.patches, modules, classes, tokens);
+        // The plugin's own patch list: Vencord drops a patch without `all` from WebpackPatcher.patches
+        // once it is applied.
+        return globalThis.__impedeInspectCompatibility(pluginName, plugin.patches, modules, classes, tokens);
     }, PLUGIN, [...tokens]);
     if (result.error) stop(result.error);
     failures.patches.push(...result.unmatched);

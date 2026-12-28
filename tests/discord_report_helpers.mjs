@@ -53,14 +53,20 @@ export function consumeReporterMessage(state, args, text, pluginName, findArgs) 
 export function inspectCompatibility(pluginName, patches, modules, classNames, tokens) {
     const source = modules.join("\n");
     const classes = [...new Set(classNames)].join(" ");
+    const countModules = ({ find }) => modules.filter(module => {
+        if (typeof find === "string") return module.includes(find);
+        find.lastIndex = 0;
+        return find.test(module);
+    }).length;
+    // Vencord applies a patch without `all` to the first module loaded whose source matches its
+    // find, so a find that matches several modules depends on load order.
     const unmatched = patches
-        .filter(patch => patch.plugin === pluginName && patch.all)
-        .filter(patch => !modules.some(module => {
-            if (typeof patch.find === "string") return module.includes(patch.find);
-            patch.find.lastIndex = 0;
-            return patch.find.test(module);
-        }))
-        .map(patch => `found no module (all: true): ${patch.find}`);
+        .filter(patch => patch.plugin === pluginName)
+        .flatMap(patch => {
+            const count = countModules(patch);
+            if (patch.all) return count ? [] : [`found no module (all: true): ${patch.find}`];
+            return count > 1 ? [`find matches ${count} modules, and the patch applies only to the first one loaded: ${patch.find}`] : [];
+        });
 
     const quoted = value => source.includes(`"${value}"`);
     const present = ({ kind, value }) =>

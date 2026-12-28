@@ -282,13 +282,23 @@ const HIDE_SELECTORS = {
             { plugin: "Impede", all: true, find: "missing-all-patch" },
             { plugin: "Impede", all: true, find: /present-regex/ },
             { plugin: "Impede", all: false, find: "ignored-without-all" },
+            { plugin: "Impede", find: "known-value" },
+            { plugin: "Impede", find: "shared-find" },
+            { plugin: "Impede", all: true, find: "shared-find" },
             { plugin: "OtherPlugin", all: true, find: "unrelated" },
+            { plugin: "OtherPlugin", find: "shared-find" },
         ],
-        ['module with "guild-header-popout" and "premium-subscribe"', "known-value present-regex pluginClass_ settings-entry"],
+        [
+            'module with "guild-header-popout" and "premium-subscribe" shared-find',
+            "known-value present-regex pluginClass_ settings-entry shared-find",
+        ],
         ["themeClass_hash"],
         [...tokens],
     );
-    assert.deepEqual(result.unmatched, ["found no module (all: true): missing-all-patch"]);
+    assert.deepEqual(result.unmatched, [
+        "found no module (all: true): missing-all-patch",
+        "find matches 2 modules, and the patch applies only to the first one loaded: shared-find",
+    ]);
     assert.deepEqual(result.missing, ['[data-plugin="missing-plugin-value"]', ".missingClass"]);
 });
 
